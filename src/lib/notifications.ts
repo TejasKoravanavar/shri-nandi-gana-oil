@@ -158,7 +158,7 @@ export async function sendOrderNotifications(orderId: string, userId: string) {
       }
     }
 
-    // 6. Send SMS alerts via Twilio to Admin (+917892376987 & +91789236978)
+    // 6. Send SMS alerts via Twilio to Customer and Admin (+917892376987)
     if (
       process.env.TWILIO_ACCOUNT_SID &&
       process.env.TWILIO_AUTH_TOKEN &&
@@ -166,26 +166,43 @@ export async function sendOrderNotifications(orderId: string, userId: string) {
     ) {
       try {
         const client = twilio(process.env.TWILIO_ACCOUNT_SID, process.env.TWILIO_AUTH_TOKEN);
-        const smsBody = `Shri Nandi: New Order ${order.order_number} by ${customerName}. Total: Rs ${order.total_amount}. COD/Online: ${order.payment_method.toUpperCase()}. Phone: ${customerPhone}. Items: ${textItems}`;
 
-        // Send to +91 7892376987
+        // Format customer phone
+        let formattedCustomerPhone = customerPhone.trim();
+        const hasValidCustomerPhone = formattedCustomerPhone && formattedCustomerPhone !== 'N/A';
+        if (hasValidCustomerPhone && !formattedCustomerPhone.startsWith('+')) {
+          if (formattedCustomerPhone.startsWith('0')) {
+            formattedCustomerPhone = formattedCustomerPhone.substring(1);
+          }
+          formattedCustomerPhone = `+91${formattedCustomerPhone}`;
+        }
+
+        // A. Send user-facing SMS to the Customer
+        if (hasValidCustomerPhone && formattedCustomerPhone.length >= 10) {
+          try {
+            const customerSmsBody = `Hi ${customerName}, your Shri Nandi Gana Oil order ${order.order_number} has been received! Total: Rs ${order.total_amount}. Thank you for shopping with us.`;
+            await client.messages.create({
+              body: customerSmsBody,
+              from: process.env.TWILIO_PHONE_NUMBER,
+              to: formattedCustomerPhone
+            });
+            console.log(`[Notification] Twilio SMS sent to Customer: ${formattedCustomerPhone}`);
+          } catch (custSmsErr) {
+            console.error('[Notification] Error sending customer SMS:', custSmsErr);
+          }
+        }
+
+        // B. Send admin-facing SMS to the Business (+917892376987)
+        const adminSmsBody = `Shri Nandi Alert: New Order ${order.order_number} by ${customerName}. Total: Rs ${order.total_amount}. Phone: ${customerPhone}. Items: ${textItems}`;
         await client.messages.create({
-          body: smsBody,
+          body: adminSmsBody,
           from: process.env.TWILIO_PHONE_NUMBER,
           to: '+917892376987'
         });
-        console.log('[Notification] Twilio SMS sent to +917892376987');
-
-        // Also send to user requested number +91 789236978 (if they type it like this)
-        await client.messages.create({
-          body: smsBody,
-          from: process.env.TWILIO_PHONE_NUMBER,
-          to: '+91789236978'
-        });
-        console.log('[Notification] Twilio SMS sent to +91789236978');
+        console.log('[Notification] Twilio SMS sent to Admin: +917892376987');
 
       } catch (smsErr) {
-        console.error('[Notification] Error sending Twilio SMS:', smsErr);
+        console.error('[Notification] Error in Twilio SMS module:', smsErr);
       }
     }
   } catch (err) {
