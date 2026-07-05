@@ -29,7 +29,7 @@ const fallbackProducts: LocalProduct[] = [
     mrp: 520,
     size: '1L',
     description: 'Rich in MUFA & PUFA, perfect for daily cooking, deep frying, and traditional Indian recipes.',
-    image: '/images/groundnut-oil.jpg',
+    image: '/images/groundnut-oil.jpeg',
     benefits: ['Heart Healthy', 'High Smoke Point', 'Rich in Vitamin E'],
   },
   {
@@ -41,7 +41,7 @@ const fallbackProducts: LocalProduct[] = [
     mrp: 450,
     size: '1L',
     description: 'Rich in Lauric Acid, excellent for hair growth, skin moisturizing, and traditional South Indian dishes.',
-    image: '/images/coconut-oil.jpg',
+    image: '/images/coconut-oil.jpeg',
     benefits: ['Boosts Immunity', 'Hair & Skin Care', 'Antibacterial'],
   },
   {
@@ -53,7 +53,7 @@ const fallbackProducts: LocalProduct[] = [
     mrp: 400,
     size: '1L',
     description: 'Light in flavor and loaded with Vitamin E. Ideal for shallow frying and salad dressings.',
-    image: '/images/sunflower-oil.jpg',
+    image: '/images/sunflower-oil.jpeg',
     benefits: ['Light Flavour', 'Vitamin E Rich', 'Versatile Cooking'],
   },
   {
@@ -65,7 +65,7 @@ const fallbackProducts: LocalProduct[] = [
     mrp: 480,
     size: '1L',
     description: 'High in Omega-6 and PUFA, helpful for weight management and maintaining healthy heart function.',
-    image: '/images/safflower-oil.jpg',
+    image: '/images/safflower-oil.jpeg',
     benefits: ['Heart Healthy', 'Weight Management', 'Omega-6 Rich'],
   },
 ];
