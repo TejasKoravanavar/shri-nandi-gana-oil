@@ -32,6 +32,17 @@ export default function CheckoutPage() {
 
   const [step, setStep] = useState(1);
   const [isLoading, setIsLoading] = useState(false);
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  const displayItems = mounted ? items : [];
+  const displaySubtotal = mounted ? subtotal : 0;
+  const displayGst = mounted ? gst : 0;
+  const displayShipping = mounted ? shipping : 0;
+  const displayTotal = mounted ? total : 0;
 
   // Address Fields
   const [fullName, setFullName] = useState('');
@@ -427,7 +438,7 @@ export default function CheckoutPage() {
               <Separator />
 
               <div className="divide-y divide-gray-100 max-h-[250px] overflow-y-auto pr-1">
-                {items.map((item) => (
+                {displayItems.map((item) => (
                   <div key={item.variant_id} className="py-3 first:pt-0 flex items-center justify-between gap-3 text-xs">
                     <div className="truncate space-y-0.5">
                       <p className="font-bold text-gray-800 truncate">{item.product_name}</p>
@@ -446,16 +457,16 @@ export default function CheckoutPage() {
               <div className="space-y-2.5 font-sans text-xs text-gray-500">
                 <div className="flex justify-between">
                   <span>Subtotal</span>
-                  <span className="font-semibold text-gray-800">₹{subtotal}</span>
+                  <span className="font-semibold text-gray-800">₹{displaySubtotal}</span>
                 </div>
                 <div className="flex justify-between">
                   <span>GST (5%)</span>
-                  <span className="font-semibold text-gray-800">₹{gst}</span>
+                  <span className="font-semibold text-gray-800">₹{displayGst}</span>
                 </div>
                 <div className="flex justify-between">
                   <span>Shipping</span>
                   <span className="font-semibold text-gray-800">
-                    {shipping === 0 ? <span className="text-green-600 font-extrabold">FREE</span> : `₹${shipping}`}
+                    {displayShipping === 0 ? <span className="text-green-600 font-extrabold">FREE</span> : `₹${displayShipping}`}
                   </span>
                 </div>
               </div>
@@ -464,7 +475,7 @@ export default function CheckoutPage() {
 
               <div className="flex justify-between font-sans text-sm font-black text-gray-900">
                 <span>Total Payable</span>
-                <span>₹{total}</span>
+                <span>₹{displayTotal}</span>
               </div>
 
               <div className="bg-[#faf7f0] border border-gray-100 rounded-2xl p-4 text-[10px] font-sans text-gray-400 leading-normal flex items-start gap-2.5">
