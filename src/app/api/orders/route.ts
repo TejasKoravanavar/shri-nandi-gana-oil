@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
+import { sendOrderNotifications } from '@/lib/notifications';
 
 export async function POST(request: Request) {
   try {
@@ -70,6 +71,14 @@ export async function POST(request: Request) {
       // Rollback order header
       await supabase.from('orders').delete().eq('id', order.id);
       return NextResponse.json({ error: 'Failed to create order items' }, { status: 500 });
+    }
+
+    if (paymentMethod === 'cod') {
+      try {
+        await sendOrderNotifications(order.id, user.id);
+      } catch (err) {
+        console.error('Failed to send COD order notifications:', err);
+      }
     }
 
     return NextResponse.json({ success: true, order });

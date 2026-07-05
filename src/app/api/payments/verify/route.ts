@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import crypto from 'crypto';
 import { createClient } from '@/lib/supabase/server';
+import { sendOrderNotifications } from '@/lib/notifications';
 
 export async function POST(request: Request) {
   try {
@@ -72,7 +73,7 @@ export async function POST(request: Request) {
 
       // Send order confirmation notifications
       try {
-        await sendOrderConfirmation(supabase, order_id, user.id);
+        await sendOrderNotifications(order_id, user.id);
       } catch (notifErr) {
         console.error('Order notification error:', notifErr);
       }
